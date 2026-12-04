@@ -1,42 +1,54 @@
 # Borgs Motorcycle Parts
 
-Website for Borgs Motorcycle Parts & Accessories, Matina Aplaya, Davao City. Plain HTML, CSS and JavaScript (no build step): open any `.html` file in a browser, or use the VS Code Live Server extension.
+Website for Borgs Motorcycle Parts & Accessories, Matina Aplaya, Davao City.
+
+**Stack:** Spring Boot 3 (Java 17) + MySQL backend in `backend/`, React (Vite) frontend in `frontend/`. The earlier plain HTML version is kept in `legacy-static/` for reference.
 
 ## Workload
 
-| Member | Modules | Files | Branch |
-|---|---|---|---|
-| Canoy | Home, About Us, Branch Information | `index.html`, `about.html`, `branches.html` | `feature/home-about-branches` |
-| Go | Product Catalog, Product Details, Shopping Cart | `catalog.html`, `product.html`, `cart.html` | `feature/catalog-cart` |
-| Repolidon | Checkout, Order Submission, Order Review | `checkout.html`, `orders.html`, `css/checkout.css`, `js/checkout.js`, `js/orders.js` | `feature/checkout` |
+| Member | Modules | Where |
+|---|---|---|
+| Canoy | Home, About Us, Branch Information | `frontend/src/pages/` (replace the placeholders) |
+| Go | Product Catalog, Product Details, Shopping Cart | `frontend/src/pages/`, `frontend/src/data/cart.js` |
+| Repolidon | Checkout, Order Submission, Order Review | `frontend/src/pages/Checkout.jsx`, `Orders.jsx`, `frontend/src/api/orders.js`, `backend/` (order API) |
 
-Each member replaces the placeholder content inside `<main>` of their own pages.
+## Run it
 
-## Shared files (tell the group before editing)
+1. Start MySQL. The database `borgs_motors` is created automatically.
+2. Backend (port 8080):
+   ```
+   cd backend
+   $env:DB_USERNAME="root"; $env:DB_PASSWORD="your-password"   # PowerShell
+   mvn spring-boot:run
+   ```
+3. Frontend (port 5173):
+   ```
+   cd frontend
+   npm install
+   npm run dev
+   ```
+4. Open http://localhost:5173. The frontend proxies `/api` to the backend.
 
-- `css/styles.css`: brand colors, fonts, buttons, navigation, cards
-- `js/data.js`: data structures, sample data, storage helpers
-- `js/nav.js`: shared top bar and navigation, loaded on every page
-- `assets/`: logo and header cover
+Never commit your database password.
 
-## Shared data structures
+## Order API (Repolidon)
 
-- **Product** (Go): `{ id, name, brand, category, description, price, availability, image }`, availability is `"Available"` or `"Out of Stock"`
-- **Cart item** (Go): `{ id, name, brand, price, qty }`, stored with `getCart()` / `saveCart()` in `js/data.js`
-- **Order** (Repolidon): `{ id, createdAt, status, customer:{name, contact, fulfillment, address, notes}, items:[{id, name, brand, unitPrice, qty, lineTotal}], total }`, stored with `getOrders()` / `saveOrders()`
+| Method | URL | Purpose |
+|---|---|---|
+| POST | `/api/orders` | Submit an order request |
+| GET | `/api/orders` | List all requests, newest first |
+| PATCH | `/api/orders/{id}/status` | Set status: NEW, CONTACTED, COMPLETED, CANCELLED |
 
-Go: call `addToCart(product, qty)` from the catalog and product pages, and checkout picks the items up automatically.
+Create body: `{ customerName, contactNumber, fulfillment: "PICKUP"|"DELIVERY", address, notes, items: [{ productId, name, brand, unitPrice, quantity }] }`
 
-## Brand and UI
+## Shared structures
 
-Red `#E30613`, dark red `#8B0000`, black `#000000`, charcoal `#2A2A2A`, white `#FFFFFF`. Fonts: Exo 2 (headings), Montserrat (body), Orbitron (numbers and labels). Primary buttons are red and pill-shaped; navigation is black/charcoal with a red active underline.
+- Cart item (Go, in `frontend/src/data/cart.js`): `{ id, name, brand, price, qty }`. Go's Add to Cart should call `addToCart(product, qty)`; checkout reads the same cart.
+- Brand: red `#E30613`, dark red `#8B0000`, black, charcoal `#2A2A2A`, white. Fonts: Exo 2, Montserrat, Orbitron.
 
 ## Git workflow
 
 1. `git checkout main` then `git pull origin main`
 2. `git checkout -b feature/<your-module>`
-3. `git add .` then `git commit -m "Describe your change"`
-4. `git push -u origin feature/<your-module>`
-5. Open a Pull Request into `main` and have a groupmate review it before merging.
-
-Never commit directly to `main` after the setup pushes. Pull before each session.
+3. Commit small, push often: `git add <files>`, `git commit -m "..."`, `git push -u origin feature/<your-module>`
+4. Open a Pull Request into `main` and have a groupmate review it before merging.
